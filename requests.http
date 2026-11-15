@@ -1,0 +1,93 @@
+### Demonstracija. Prieš tai: dotnet run --project src/Pricing.Api
+### Rider / Visual Studio: spausti ▶ prie užklausos. Vykdyti iš eilės nuo 1 (švari DB -> pirma sąskaita gauna ID 1).
+
+### 1. S1 - įprastas atvejis (tik skaičiavimas). Laukiama: 200, total 635.10
+POST http://localhost:5080/api/quotes
+Content-Type: application/json
+X-Tenant-Id: studio-a
+
+{
+  "clientId": "client-a-01",
+  "invoiceDate": "2026-11-10",
+  "lines": [
+    { "serviceCode": "DEV", "minutes": 490 },
+    { "serviceCode": "CONS", "minutes": 120 }
+  ]
+}
+
+### 2. S2 - konfliktas + riba, sąskaita išsaugoma. Laukiama: 201, id 1, total 968.00, LOYALTY tarp notApplied
+POST http://localhost:5080/api/invoices
+Content-Type: application/json
+X-Tenant-Id: studio-a
+
+{
+  "clientId": "client-a-02",
+  "invoiceDate": "2026-11-10",
+  "promoCode": "WELCOME15",
+  "lines": [
+    { "serviceCode": "DEV", "minutes": 1200 }
+  ]
+}
+
+### 3. S3 - pasibaigęs kuponas. Laukiama: 422, error PROMO_EXPIRED, nieko neišsaugoma
+POST http://localhost:5080/api/invoices
+Content-Type: application/json
+X-Tenant-Id: studio-a
+
+{
+  "clientId": "client-a-01",
+  "invoiceDate": "2027-01-10",
+  "promoCode": "SPRING10",
+  "lines": [
+    { "serviceCode": "DEV", "minutes": 60 }
+  ]
+}
+
+### 4. Studio A sąskaitos. Laukiama: 200, viena sąskaita (id 1)
+GET http://localhost:5080/api/invoices
+X-Tenant-Id: studio-a
+
+### 5. S4 - Studio B bando atidaryti Studio A sąskaitą 1. Laukiama: 404, NOT_FOUND
+GET http://localhost:5080/api/invoices/1
+X-Tenant-Id: studio-b
+
+### 6. S4 - Studio B bando skaičiuoti su Studio A paslauga DEV. Laukiama: 404, SERVICE_NOT_FOUND
+POST http://localhost:5080/api/quotes
+Content-Type: application/json
+X-Tenant-Id: studio-b
+
+{
+  "clientId": "client-b-01",
+  "invoiceDate": "2026-11-10",
+  "lines": [
+    { "serviceCode": "DEV", "minutes": 60 }
+  ]
+}
+
+### 7. Studio B sąrašas. Laukiama: 200, []
+GET http://localhost:5080/api/invoices
+X-Tenant-Id: studio-b
+
+### 8. Studio B bando anuliuoti Studio A sąskaitą 1. Laukiama: 404, NOT_FOUND
+POST http://localhost:5080/api/invoices/1/void
+X-Tenant-Id: studio-b
+
+### 9. Studio A sąskaita nepakito. Laukiama: 200, status ISSUED
+GET http://localhost:5080/api/invoices/1
+X-Tenant-Id: studio-a
+
+### 10. Studio B savo taisyklės: 15 val. -> 8 %, PVM 0 %. Laukiama: 200, total 552.00
+POST http://localhost:5080/api/quotes
+Content-Type: application/json
+X-Tenant-Id: studio-b
+
+{
+  "clientId": "client-b-01",
+  "invoiceDate": "2026-11-10",
+  "lines": [
+    { "serviceCode": "DESIGN", "minutes": 900 }
+  ]
+}
+
+### 11. Be nuomininko antraštės. Laukiama: 400, TENANT_REQUIRED
+GET http://localhost:5080/api/invoices
