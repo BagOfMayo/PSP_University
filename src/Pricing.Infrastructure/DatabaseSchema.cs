@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS tenants (
     name              TEXT NOT NULL,
     vat_rate          TEXT NOT NULL,
     loyalty_rate      TEXT NOT NULL,
-    max_discount_rate TEXT NOT NULL
+    max_discount_rate TEXT NOT NULL,
+    first_order_rate  TEXT NOT NULL DEFAULT '0'
 );
 
 CREATE TABLE IF NOT EXISTS volume_tiers (

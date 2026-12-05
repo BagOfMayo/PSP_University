@@ -23,6 +23,7 @@ List<IDiscountRule> discountRules = new List<IDiscountRule>();
 discountRules.Add(new VolumeDiscountRule());
 discountRules.Add(new LoyaltyDiscountRule());
 discountRules.Add(new CouponDiscountRule());
+discountRules.Add(new FirstOrderDiscountRule());
 PricingEngine engine = new PricingEngine(discountRules);
 
 JwtSettings jwtSettings = JwtSettings.FromConfiguration(builder.Configuration);

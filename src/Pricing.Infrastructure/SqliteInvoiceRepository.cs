@@ -88,6 +88,18 @@ public class SqliteInvoiceRepository : IInvoiceRepository
         return changedRows > 0;
     }
 
+    public int CountIssuedForClient(TenantContext tenant, string clientId)
+    {
+        using SqliteConnection connection = _database.OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText =
+            "SELECT COUNT(*) FROM invoices WHERE tenant_id = $tenantId AND client_id = $clientId AND status = $status";
+        command.Parameters.AddWithValue("$tenantId", tenant.TenantId);
+        command.Parameters.AddWithValue("$clientId", clientId);
+        command.Parameters.AddWithValue("$status", InvoiceStatus.Issued);
+        return Convert.ToInt32(command.ExecuteScalar());
+    }
+
     private static Invoice ReadInvoice(SqliteDataReader reader)
     {
         Invoice invoice = new Invoice();

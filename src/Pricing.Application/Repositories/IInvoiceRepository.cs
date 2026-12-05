@@ -11,4 +11,6 @@ public interface IInvoiceRepository
     List<Invoice> ListAll(TenantContext tenant);
     
     bool MarkVoid(TenantContext tenant, int id);
+
+    int CountIssuedForClient(TenantContext tenant, string clientId);
 }

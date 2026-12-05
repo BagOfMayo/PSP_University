@@ -28,16 +28,18 @@ public class SqlitePricingDataRepository : IPricingDataRepository
         return settings;
     }
 
-    public bool UpdateTenantRates(TenantContext tenant, decimal vatRate, decimal loyaltyRate, decimal maxDiscountRate)
+    public bool UpdateTenantRates(TenantContext tenant, decimal vatRate, decimal loyaltyRate, decimal maxDiscountRate, decimal firstOrderRate)
     {
         using SqliteConnection connection = _database.OpenConnection();
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
-            "UPDATE tenants SET vat_rate = $vatRate, loyalty_rate = $loyaltyRate, max_discount_rate = $maxDiscountRate " +
+            "UPDATE tenants SET vat_rate = $vatRate, loyalty_rate = $loyaltyRate, max_discount_rate = $maxDiscountRate, " +
+            "first_order_rate = $firstOrderRate " +
             "WHERE id = $tenantId";
         command.Parameters.AddWithValue("$vatRate", DbValues.FromDecimal(vatRate));
         command.Parameters.AddWithValue("$loyaltyRate", DbValues.FromDecimal(loyaltyRate));
         command.Parameters.AddWithValue("$maxDiscountRate", DbValues.FromDecimal(maxDiscountRate));
+        command.Parameters.AddWithValue("$firstOrderRate", DbValues.FromDecimal(firstOrderRate));
         command.Parameters.AddWithValue("$tenantId", tenant.TenantId);
 
         int changedRows = command.ExecuteNonQuery();
@@ -105,7 +107,7 @@ public class SqlitePricingDataRepository : IPricingDataRepository
     private static TenantSettings? ReadTenantRow(SqliteConnection connection, TenantContext tenant)
     {
         using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT id, vat_rate, loyalty_rate, max_discount_rate FROM tenants WHERE id = $tenantId";
+        command.CommandText = "SELECT id, vat_rate, loyalty_rate, max_discount_rate, first_order_rate FROM tenants WHERE id = $tenantId";
         command.Parameters.AddWithValue("$tenantId", tenant.TenantId);
 
         using SqliteDataReader reader = command.ExecuteReader();
@@ -119,6 +121,7 @@ public class SqlitePricingDataRepository : IPricingDataRepository
         settings.VatRate = DbValues.ToDecimal(reader.GetString(1));
         settings.LoyaltyRate = DbValues.ToDecimal(reader.GetString(2));
         settings.MaxDiscountRate = DbValues.ToDecimal(reader.GetString(3));
+        settings.FirstOrderRate = DbValues.ToDecimal(reader.GetString(4));
         return settings;
     }
 

@@ -12,5 +12,5 @@ public interface IPricingDataRepository
 
     Coupon? FindCoupon(TenantContext tenant, string code);
 
-    bool UpdateTenantRates(TenantContext tenant, decimal vatRate, decimal loyaltyRate, decimal maxDiscountRate);
+    bool UpdateTenantRates(TenantContext tenant, decimal vatRate, decimal loyaltyRate, decimal maxDiscountRate, decimal firstOrderRate);
 }

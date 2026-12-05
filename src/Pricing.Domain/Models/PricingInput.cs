@@ -11,4 +11,6 @@ public class PricingInput
     public DateOnly InvoiceDate { get; set; }
     
     public Coupon? Coupon { get; set; }
+
+    public bool IsFirstOrder { get; set; }
 }

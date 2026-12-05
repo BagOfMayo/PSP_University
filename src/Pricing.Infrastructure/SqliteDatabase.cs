@@ -25,6 +25,23 @@ public class SqliteDatabase
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText = DatabaseSchema.CreateTables;
         command.ExecuteNonQuery();
+
+        AddColumnIfMissing(connection, "tenants", "first_order_rate", "TEXT NOT NULL DEFAULT '0'");
+    }
+
+    private static void AddColumnIfMissing(SqliteConnection connection, string table, string column, string definition)
+    {
+        using SqliteCommand check = connection.CreateCommand();
+        check.CommandText = "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = $column";
+        check.Parameters.AddWithValue("$column", column);
+        if (Convert.ToInt32(check.ExecuteScalar()) > 0)
+        {
+            return;
+        }
+
+        using SqliteCommand alter = connection.CreateCommand();
+        alter.CommandText = "ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition;
+        alter.ExecuteNonQuery();
     }
     
     public void SeedIfEmpty()

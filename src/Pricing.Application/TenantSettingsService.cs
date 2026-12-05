@@ -36,7 +36,14 @@ public class TenantSettingsService
         CheckRate("loyaltyRate", update.LoyaltyRate.Value);
         CheckRate("maxDiscountRate", update.MaxDiscountRate.Value);
 
-        bool updated = _pricingData.UpdateTenantRates(tenant, update.VatRate.Value, update.LoyaltyRate.Value, update.MaxDiscountRate.Value);
+        decimal firstOrderRate = Get(tenant).FirstOrderRate;
+        if (update.FirstOrderRate != null)
+        {
+            CheckRate("firstOrderRate", update.FirstOrderRate.Value);
+            firstOrderRate = update.FirstOrderRate.Value;
+        }
+
+        bool updated = _pricingData.UpdateTenantRates(tenant, update.VatRate.Value, update.LoyaltyRate.Value, update.MaxDiscountRate.Value, firstOrderRate);
         if (!updated)
         {
             throw new NotFoundException(AppErrorCodes.TenantNotFound, "Nuomininkas " + tenant.TenantId + " nerastas.");

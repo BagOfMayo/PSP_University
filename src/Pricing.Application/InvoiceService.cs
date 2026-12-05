@@ -83,6 +83,7 @@ public class InvoiceService
         input.Settings = settings;
         input.Client = client;
         input.InvoiceDate = request.InvoiceDate;
+        input.IsFirstOrder = _invoices.CountIssuedForClient(tenant, client.Id) == 0;
         
         if (!string.IsNullOrWhiteSpace(request.PromoCode))
         {

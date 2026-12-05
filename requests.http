@@ -193,3 +193,69 @@ Content-Type: application/json
 Authorization: Bearer {{tokenAdminA}}
 
 { "vatRate": 0.21, "loyaltyRate": 0.05, "maxDiscountRate": 0.20 }
+
+### 22. Kokybės atributas: Studio A įjungia 7 % pirmojo užsakymo nuolaidą. Laukiama: 200, firstOrderRate 0.07
+PUT http://localhost:5080/api/settings
+Content-Type: application/json
+Authorization: Bearer {{tokenAdminA}}
+
+{ "vatRate": 0.21, "loyaltyRate": 0.05, "maxDiscountRate": 0.20, "firstOrderRate": 0.07 }
+
+### 23. Užsakovas client-a-01 dar neturi sąskaitų. Laukiama: 200, FIRST_ORDER 3.50, total 56.26
+POST http://localhost:5080/api/quotes
+Content-Type: application/json
+Authorization: Bearer {{tokenAccountantA}}
+
+{
+  "clientId": "client-a-01",
+  "invoiceDate": "2026-11-10",
+  "lines": [
+    { "serviceCode": "DEV", "minutes": 60 }
+  ]
+}
+
+### 24. Pirmoji client-a-01 sąskaita išsaugoma. Laukiama: 201, FIRST_ORDER 3.50, total 56.26
+POST http://localhost:5080/api/invoices
+Content-Type: application/json
+Authorization: Bearer {{tokenAccountantA}}
+
+{
+  "clientId": "client-a-01",
+  "invoiceDate": "2026-11-10",
+  "lines": [
+    { "serviceCode": "DEV", "minutes": 60 }
+  ]
+}
+
+### 25. Antroji client-a-01 sąskaita. Laukiama: 201, nuolaidų nėra, total 60.50
+POST http://localhost:5080/api/invoices
+Content-Type: application/json
+Authorization: Bearer {{tokenAccountantA}}
+
+{
+  "clientId": "client-a-01",
+  "invoiceDate": "2026-11-10",
+  "lines": [
+    { "serviceCode": "DEV", "minutes": 60 }
+  ]
+}
+
+### 26. Studio B nepaveikta (jos firstOrderRate 0). Laukiama: 200, total 552.00
+POST http://localhost:5080/api/quotes
+Content-Type: application/json
+Authorization: Bearer {{tokenAdminB}}
+
+{
+  "clientId": "client-b-01",
+  "invoiceDate": "2026-11-10",
+  "lines": [
+    { "serviceCode": "DESIGN", "minutes": 900 }
+  ]
+}
+
+### 27. Studio A išjungia pirmojo užsakymo nuolaidą. Laukiama: 200, firstOrderRate 0
+PUT http://localhost:5080/api/settings
+Content-Type: application/json
+Authorization: Bearer {{tokenAdminA}}
+
+{ "vatRate": 0.21, "loyaltyRate": 0.05, "maxDiscountRate": 0.20, "firstOrderRate": 0 }
