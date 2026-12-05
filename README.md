@@ -9,7 +9,7 @@ mato tik savo duomenis ir gali keisti savo nustatymus.
 | **Architektūros dokumentas (III dalis)** | [`docs/architekturos-dokumentas.md`](docs/architekturos-dokumentas.md) |
 | Kokybės atributo bandymo rezultatai | [`docs/irodymai/`](docs/irodymai/) – žr. [Kokybės atributo bandymas](#kokybės-atributo-bandymas) |
 | Projektavimo dokumentas (I dalis) | [`docs/PSP_1_etapas.pdf`](docs/PSP_1_etapas.pdf) |
-| Debesyje veikianti versija | [įrašyti Render adresą] |
+| Debesyje veikianti versija | https://psp-university.onrender.com |
 
 ## Reikalingi įrankiai
 
