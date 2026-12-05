@@ -51,5 +51,12 @@ CREATE TABLE IF NOT EXISTS invoices (
     total        TEXT NOT NULL,
     result_json  TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS users (
+    username      TEXT PRIMARY KEY,
+    tenant_id     TEXT NOT NULL REFERENCES tenants(id),
+    role          TEXT NOT NULL,
+    password_hash TEXT NOT NULL
+);
 ";
 }

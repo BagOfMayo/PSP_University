@@ -28,6 +28,22 @@ public class SqlitePricingDataRepository : IPricingDataRepository
         return settings;
     }
 
+    public bool UpdateTenantRates(TenantContext tenant, decimal vatRate, decimal loyaltyRate, decimal maxDiscountRate)
+    {
+        using SqliteConnection connection = _database.OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText =
+            "UPDATE tenants SET vat_rate = $vatRate, loyalty_rate = $loyaltyRate, max_discount_rate = $maxDiscountRate " +
+            "WHERE id = $tenantId";
+        command.Parameters.AddWithValue("$vatRate", DbValues.FromDecimal(vatRate));
+        command.Parameters.AddWithValue("$loyaltyRate", DbValues.FromDecimal(loyaltyRate));
+        command.Parameters.AddWithValue("$maxDiscountRate", DbValues.FromDecimal(maxDiscountRate));
+        command.Parameters.AddWithValue("$tenantId", tenant.TenantId);
+
+        int changedRows = command.ExecuteNonQuery();
+        return changedRows > 0;
+    }
+
     public Client? FindClient(TenantContext tenant, string clientId)
     {
         using SqliteConnection connection = _database.OpenConnection();

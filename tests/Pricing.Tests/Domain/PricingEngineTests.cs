@@ -121,4 +121,24 @@ public class PricingEngineTests
         Assert.NotNull(error);
         Assert.Equal(ErrorCodes.EmptyLines, error.ErrorCode);
     }
+
+    // Per didelis laikas atmetamas, kad skaičius neišeitų už int ribų.
+    [Fact]
+    public void HugeMinutes_ThrowsInvalidMinutes()
+    {
+        PricingInput input = TestData.StudioAInput(TestData.Dev(int.MaxValue));
+
+        PricingException? error = null;
+        try
+        {
+            TestData.CreateEngine().Calculate(input);
+        }
+        catch (PricingException ex)
+        {
+            error = ex;
+        }
+
+        Assert.NotNull(error);
+        Assert.Equal(ErrorCodes.InvalidMinutes, error.ErrorCode);
+    }
 }

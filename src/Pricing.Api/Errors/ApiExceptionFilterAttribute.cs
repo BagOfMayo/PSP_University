@@ -16,6 +16,20 @@ public class ApiExceptionFilterAttribute : ExceptionFilterAttribute
             return;
         }
 
+        if (context.Exception is AuthenticationFailedException authFailed)
+        {
+            context.Result = CreateResult(401, authFailed.ErrorCode, authFailed.Message);
+            context.ExceptionHandled = true;
+            return;
+        }
+
+        if (context.Exception is InvalidRequestException invalid)
+        {
+            context.Result = CreateResult(400, invalid.ErrorCode, invalid.Message);
+            context.ExceptionHandled = true;
+            return;
+        }
+
         if (context.Exception is NotFoundException notFound)
         {
             context.Result = CreateResult(404, notFound.ErrorCode, notFound.Message);

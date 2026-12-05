@@ -27,4 +27,12 @@ INSERT INTO coupons (tenant_id, code, rate, valid_until) VALUES
     ('studio-a', 'SPRING10',  '0.10', '2026-12-31'),
     ('studio-a', 'WELCOME15', '0.15', '2027-06-30');
 ";
+
+    public static readonly string[][] Users =
+    {
+        new[] { "admin-a",      "studio-a", "ADMIN",      "AdminA123!" },
+        new[] { "accountant-a", "studio-a", "ACCOUNTANT", "AccountantA123!" },
+        new[] { "admin-b",      "studio-b", "ADMIN",      "AdminB123!" },
+        new[] { "accountant-b", "studio-b", "ACCOUNTANT", "AccountantB123!" }
+    };
 }

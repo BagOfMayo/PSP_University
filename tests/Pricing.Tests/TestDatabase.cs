@@ -30,6 +30,16 @@ public class TestDatabase : IDisposable
         return new InvoiceService(pricingData, invoices, TestData.CreateEngine());
     }
 
+    public TenantSettingsService CreateSettingsService()
+    {
+        return new TenantSettingsService(new SqlitePricingDataRepository(Database));
+    }
+
+    public AuthService CreateAuthService()
+    {
+        return new AuthService(new SqliteUserRepository(Database));
+    }
+
     public void Dispose()
     {
         _keepAlive.Dispose();

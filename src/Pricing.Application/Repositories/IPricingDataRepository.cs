@@ -11,4 +11,6 @@ public interface IPricingDataRepository
     decimal? FindHourlyRate(TenantContext tenant, string serviceCode);
 
     Coupon? FindCoupon(TenantContext tenant, string code);
+
+    bool UpdateTenantRates(TenantContext tenant, decimal vatRate, decimal loyaltyRate, decimal maxDiscountRate);
 }

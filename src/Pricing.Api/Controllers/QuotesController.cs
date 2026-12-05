@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Pricing.Api.Auth;
 using Pricing.Api.Errors;
 using Pricing.Application;
 using Pricing.Application.Models;
@@ -8,6 +10,7 @@ namespace Pricing.Api.Controllers;
 
 [ApiController]
 [Route("api/quotes")]
+[Authorize]
 [ApiExceptionFilter]
 public class QuotesController : ControllerBase
 {
@@ -18,13 +21,10 @@ public class QuotesController : ControllerBase
         _invoiceService = invoiceService;
     }
 
-    // POST /api/quotes
     [HttpPost]
-    public ActionResult<PricingResult> Calculate(
-        [FromHeader(Name = TenantHeader.Name)] string? tenantId,
-        [FromBody] QuoteRequest request)
+    public ActionResult<PricingResult> Calculate([FromBody] QuoteRequest request)
     {
-        TenantContext tenant = TenantHeader.ToContext(tenantId);
+        TenantContext tenant = CurrentUser.Tenant(User);
         PricingResult result = _invoiceService.Quote(tenant, request);
         return Ok(result);
     }
