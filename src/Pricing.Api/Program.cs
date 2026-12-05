@@ -44,6 +44,8 @@ builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 
 WebApplication app = builder.Build();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sąskaitų kainodara</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>Sąskaitų kainodaros variklis</h1>
+    <div id="userInfo" class="hidden">
+        <span id="userText"></span>
+        <button onclick="logout()">Atsijungti</button>
+    </div>
+</header>
+
+<div id="message" class="message hidden"></div>
+
+<!-- 1. Prisijungimas -->
+<section id="loginSection">
+    <h2>Prisijungimas</h2>
+    <label>Naudotojo vardas <input id="username" value="accountant-a"></label>
+    <label>Slaptažodis <input id="password" type="password" value="AccountantA123!"></label>
+    <button onclick="login()">Prisijungti</button>
+    <p class="hint">
+        Demonstraciniai naudotojai: admin-a / AdminA123!, accountant-a / AccountantA123!,
+        admin-b / AdminB123!, accountant-b / AccountantB123!
+    </p>
+</section>
+
+<div id="appSection" class="hidden">
+
+    <!-- 2. Skaičiavimas ir išsaugojimas -->
+    <section>
+        <h2>Nauja sąskaita</h2>
+        <label>Kliento ID <input id="clientId" value="client-a-01"></label>
+        <label>Data <input id="invoiceDate" type="date" value="2026-11-10"></label>
+        <label>Kuponas <input id="promoCode" placeholder="neprivaloma"></label>
+
+        <table>
+            <thead><tr><th>Paslaugos kodas</th><th>Minutės</th><th></th></tr></thead>
+            <tbody id="linesBody"></tbody>
+        </table>
+        <button onclick="addLine('', '')">+ Eilutė</button>
+        <button onclick="quote()">Skaičiuoti</button>
+        <button onclick="saveInvoice()">Išsaugoti sąskaitą</button>
+
+        <div id="result"></div>
+    </section>
+
+    <!-- 3. Sąskaitų sąrašas -->
+    <section>
+        <h2>Sąskaitos</h2>
+        <button onclick="loadInvoices()">Atnaujinti</button>
+        <table>
+            <thead><tr><th>ID</th><th>Klientas</th><th>Data</th><th>Suma</th><th>Būsena</th><th></th></tr></thead>
+            <tbody id="invoicesBody"></tbody>
+        </table>
+    </section>
+
+    <!-- 4. Nuomininko nustatymai -->
+    <section>
+        <h2>Nustatymai</h2>
+        <label>PVM <input id="vatRate" type="number" step="0.01"></label>
+        <label>Lojalumo nuolaida <input id="loyaltyRate" type="number" step="0.01"></label>
+        <label>Nuolaidų riba <input id="maxDiscountRate" type="number" step="0.01"></label>
+        <label>Pirmo užsakymo nuolaida <input id="firstOrderRate" type="number" step="0.01"></label>
+        <button id="saveSettingsButton" onclick="saveSettings()">Išsaugoti nustatymus</button>
+        <p class="hint">Reikšmės nuo 0 iki 1 (pvz. 0.21 = 21 %). Keisti gali tik administratorius.</p>
+    </section>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
