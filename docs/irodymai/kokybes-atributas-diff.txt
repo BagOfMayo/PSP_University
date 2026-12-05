@@ -1,4 +1,4 @@
-# git diff --stat 822c870 3840d02  (šaka feature/first-order-discount prieš ją sujungiant su main)
+# git diff --stat c9019d1 520c203  (šaka feature/first-order-discount prieš ją sujungiant su main)
  requests.http                                      | 66 ++++++++++++++++
  src/Pricing.Api/Program.cs                         |  1 +
  src/Pricing.Application/InvoiceService.cs          |  1 +

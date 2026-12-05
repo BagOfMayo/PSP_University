@@ -106,14 +106,14 @@ savo SQLite DB atmintyje.
 ## Kokybės atributo bandymas
 
 **Palaikomumas:** nauja nuolaidos taisyklė (7 % pirmajam užsakymui) pridėta nekeičiant esamų taisyklių ir
-`PricingEngine`. Darbas atliktas šakoje `feature/first-order-discount` (komitas `3840d02`, pradžia – `822c870`).
+`PricingEngine`. Darbas atliktas šakoje `feature/first-order-discount` (komitas `520c203`, pradžia – `c9019d1`).
 Kriterijai ir rezultatai – architektūros dokumento skyriuje „Pagrindinis kokybės atributas“.
 
 Pakartojimas:
 
 ```
-git diff --stat 822c870 3840d02
-git diff --stat 822c870 3840d02 -- src/Pricing.Domain/PricingEngine.cs src/Pricing.Domain/Discounts/ tests/Pricing.Tests/Domain/PricingEngineTests.cs tests/Pricing.Tests/Domain/DiscountRulesTests.cs
+git diff --stat c9019d1 520c203
+git diff --stat c9019d1 520c203 -- src/Pricing.Domain/PricingEngine.cs src/Pricing.Domain/Discounts/ tests/Pricing.Tests/Domain/PricingEngineTests.cs tests/Pricing.Tests/Domain/DiscountRulesTests.cs
 dotnet test
 dotnet test --filter "FullyQualifiedName~FirstOrder"
 ```

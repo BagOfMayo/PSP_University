@@ -64,11 +64,11 @@ Esami testai turi likti žali, nes kitų taisyklių ir variklio pakeitimas nelie
 
 **Atributas ir įgyvendintas sprendimas**  **Palaikomumas** (plečiamumas) – naują nuolaidos taisyklę galima pridėti nekeičiant esamų taisyklių ir `PricingEngine`. Tai svarbu sistemą prižiūrinčiam programuotojui: kainodaros taisyklės yra dažniausiai keičiama verslo dalis, o klaida bendrame skaičiavimo kode pakeistų visų nuomininkų sąskaitų sumas. Sprendimas – `IDiscountRule` sąsaja su prioritetu ir nesuderinamumo grupe; variklis taisykles gauna sąrašu ir grupėje parenka didžiausią (žr. ankstesnį skyrių).
 
-**Pakartojamas bandymas**  Kaip numatyta I etape, pridėta 7 % pirmojo užsakymo nuolaida, skaičiuojama po apimties nuolaidos ir priklausanti tai pačiai grupei kaip lojalumas ir kuponas (`DiscountGroups.Personal`). Darbas atliktas atskiroje šakoje `feature/first-order-discount` (komitas `3840d02`), vėliau sujungtas su `main`.
+**Pakartojamas bandymas**  Kaip numatyta I etape, pridėta 7 % pirmojo užsakymo nuolaida, skaičiuojama po apimties nuolaidos ir priklausanti tai pačiai grupei kaip lojalumas ir kuponas (`DiscountGroups.Personal`). Darbas atliktas atskiroje šakoje `feature/first-order-discount` (komitas `520c203`), vėliau sujungtas su `main`.
 - Aplinka: .NET SDK 10, repozitorijos šaknis. Pradiniai duomenys – `SeedData.cs` (Studio A: DEV 50 €/val., PVM 21 %); pirmojo užsakymo tarifas pagal nutylėjimą 0, todėl esami scenarijai nepasikeičia.
 - Žingsniai:
-  1. `git diff --stat 822c870 3840d02` – kurie failai pakeisti (išsaugota: [`docs/irodymai/kokybes-atributas-diff.txt`](irodymai/kokybes-atributas-diff.txt)).
-  2. `git diff --stat 822c870 3840d02 -- src/Pricing.Domain/PricingEngine.cs src/Pricing.Domain/Discounts/ tests/Pricing.Tests/Domain/PricingEngineTests.cs tests/Pricing.Tests/Domain/DiscountRulesTests.cs` – rodo tik naują `FirstOrderDiscountRule.cs`.
+  1. `git diff --stat c9019d1 520c203` – kurie failai pakeisti (išsaugota: [`docs/irodymai/kokybes-atributas-diff.txt`](irodymai/kokybes-atributas-diff.txt)).
+  2. `git diff --stat c9019d1 520c203 -- src/Pricing.Domain/PricingEngine.cs src/Pricing.Domain/Discounts/ tests/Pricing.Tests/Domain/PricingEngineTests.cs tests/Pricing.Tests/Domain/DiscountRulesTests.cs` – rodo tik naują `FirstOrderDiscountRule.cs`.
   3. `dotnet test` – visi testai (išvestis: [`docs/irodymai/testai.txt`](irodymai/testai.txt)).
   4. Gyvai: `requests.http` užklausos 22–27 arba demonstracinis puslapis (įjungti 7 % -> pirma sąskaita 56.26 -> antra 60.50 -> Studio B 552.00).
 
