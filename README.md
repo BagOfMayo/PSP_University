@@ -1,38 +1,82 @@
-# Kainodaros variklis (kursinio darbo II dalis – veikiantis prototipas)
+# Kainodaros variklis (kursinio darbo III dalis – galutinis SaaS sprendimas)
 
-Daugiakliento (multi-tenant) sistema, kuri pagal nuomininko kainoraštį, nuolaidų taisykles ir PVM tarifą
-apskaičiuoja sąskaitos kainą su išklotine. Projektavimo dokumentas (I dalis) – aplanke `docs/`.
+Daugiaklientė (multi-tenant) sistema, kuri pagal nuomininko kainoraštį, nuolaidų taisykles ir PVM tarifą
+apskaičiuoja sąskaitos kainą su išklotine. Naudotojai prisijungia, turi roles, o kiekviena organizacija
+mato tik savo duomenis ir gali keisti savo nustatymus.
+
+| Dokumentas | Kur |
+|---|---|
+| **Architektūros dokumentas (III dalis)** | [`docs/architekturos-dokumentas.md`](docs/architekturos-dokumentas.md) |
+| Kokybės atributo bandymo rezultatai | [`docs/irodymai/`](docs/irodymai/) – žr. [Kokybės atributo bandymas](#kokybės-atributo-bandymas) |
+| Projektavimo dokumentas (I dalis) | [`docs/PSP_1_etapas.pdf`](docs/PSP_1_etapas.pdf) |
+| Debesyje veikianti versija | [įrašyti Render adresą] |
 
 ## Reikalingi įrankiai
 
-| Įrankis | Versija | Pastaba |
-|---|---|---|
-| .NET SDK | 10.0.x (patikrinti: `dotnet --version` turi rodyti `10.0.…`) | https://dotnet.microsoft.com/download/dotnet/10.0 arba `winget install Microsoft.DotNet.SDK.10` |
-| Git | bet kuri dabartinė | repozitorijai parsisiųsti |
-| JetBrains Rider arba Visual Studio | nebūtina | `requests.http` užklausoms paleisti (VS Code – su „REST Client“ plėtiniu) |
+| Įrankis | Kam |
+|---|---|
+| Docker Desktop (su `docker compose`) | paleidimui konteineriuose |
+| .NET SDK 10.0.x (`dotnet --version` → `10.0.…`) | testams ir paleidimui be Docker |
+| Git | repozitorijai parsisiųsti ir kokybės atributo `git diff` bandymui |
+| JetBrains Rider / Visual Studio / VS Code su „REST Client“ | nebūtina, `requests.http` užklausoms |
 
-NuGet paketai atsiunčiami automatiškai pirmo `dotnet run` / `dotnet test` metu (tam reikia interneto).
-Jų tikslios versijos nurodytos projektų failuose:
+NuGet paketai atsiunčiami automatiškai (reikia interneto): `Microsoft.Data.Sqlite`,
+`Microsoft.AspNetCore.Authentication.JwtBearer`, `xunit`. Versijos – projektų `.csproj` failuose.
 
-| Paketas | Kur nurodyta versija | Paskirtis |
-|---|---|---|
-| `Microsoft.Data.Sqlite` | `src/Pricing.Infrastructure/Pricing.Infrastructure.csproj` | SQLite duomenų bazė (atskiro DB serverio nereikia) |
-| `xunit`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk` | `tests/Pricing.Tests/Pricing.Tests.csproj` | automatiniai testai |
+## Paleidimas konteineriuose
 
-API raktų ir papildomos konfigūracijos nereikia.
-
-## Paleidimas (viena komanda)
+Pradinis paruošimas (vieną kartą):
 
 ```
 git clone <repozitorijos-nuoroda>
 cd <repozitorijos-aplankas>
+cp .env.example .env
+```
+
+`.env` faile pakeisti `JWT_KEY` į atsitiktinį bent 32 simbolių tekstą (`.env` į git nekeliamas).
+
+Paleidimas **viena komanda**:
+
+```
+docker compose up --build
+```
+
+Sistema pasiekiama **http://localhost:5080** (demonstracinis puslapis) ir `http://localhost:5080/api/...`.
+Sustabdyti – Ctrl+C. Pradėti su švaria DB: `docker compose down -v`.
+
+### Konfigūracija iš aplinkos kintamųjų
+
+`docker-compose.yml` perduoda konteineriui šiuos kintamuosius (reikšmės iš `.env`). ASP.NET Core juos skaito
+automatiškai, `__` reiškia konfigūracijos skyrių (`Jwt__Key` → `Jwt:Key`).
+
+| Kintamasis | `.env` raktas | Numatyta | Paskirtis |
+|---|---|---|---|
+| `Jwt__Key` | `JWT_KEY` | – (privaloma, ≥ 32 simboliai) | JWT parašo raktas |
+| `Jwt__Issuer`, `Jwt__Audience` | `JWT_ISSUER`, `JWT_AUDIENCE` | `pricing-api` | žetono išdavėjas ir auditorija |
+| `Jwt__ExpiresMinutes` | `JWT_EXPIRES_MINUTES` | `480` | žetono galiojimas |
+| `Database__Path` | – | `/data/pricing.db` | SQLite failas tome `pricing-data` |
+| prievadas | `API_PORT` | `5080` | prievadas kompiuteryje |
+
+### Paleidimas be Docker
+
+```
 dotnet run --project src/Pricing.Api
 ```
 
-API veikia adresu **http://localhost:5080**. Pirmą kartą paleidus sukuriamas failas
-`src/Pricing.Api/pricing.db` su lentelėmis ir dviem pavyzdiniais nuomininkais.
+Naudojamas `appsettings.Development.json` raktas (tik kūrimui). DB – `src/Pricing.Api/pricing.db`;
+pradėti iš naujo – sustabdyti programą ir ištrinti šį failą.
 
-**Pradėti iš naujo:** sustabdyti programą (Ctrl+C) ir ištrinti `src/Pricing.Api/pricing.db`.
+## Naudotojai ir rolės
+
+| Naudotojas | Slaptažodis | Nuomininkas | Rolė |
+|---|---|---|---|
+| `admin-a` | `AdminA123!` | Studio A | ADMIN |
+| `accountant-a` | `AccountantA123!` | Studio A | ACCOUNTANT |
+| `admin-b` | `AdminB123!` | Studio B | ADMIN |
+| `accountant-b` | `AccountantB123!` | Studio B | ACCOUNTANT |
+
+ACCOUNTANT gali skaičiuoti, išsaugoti ir peržiūrėti sąskaitas bei nustatymus. ADMIN papildomai gali
+anuliuoti sąskaitas ir keisti nuomininko nustatymus. Slaptažodžiai DB saugomi PBKDF2 maišomis.
 
 ## Testai
 
@@ -40,83 +84,73 @@ API veikia adresu **http://localhost:5080**. Pirmą kartą paleidus sukuriamas f
 dotnet test
 ```
 
-Laukiamas rezultatas: **37 testai, visi sėkmingi** (išvestyje `Failed: 0`, `Passed: 37`;
-lentelės tipo testo 10 eilučių skaičiuojamos kaip 10 testų). 24 testai tikrina domeną be duomenų bazės,
-13 – visą kelią per SQLite duomenų bazę.
-Programos prieš tai paleisti nereikia. Testai nenaudoja `pricing.db`: kiekvienas integracinis testas
-susikuria savo SQLite DB atmintyje ir ją ištrina pasibaigus.
+Laukiamas rezultatas: **61 testas, visi sėkmingi** (`Failed: 0, Passed: 61`; parametrizuotų testų
+kiekviena eilutė skaičiuojama atskirai). Programos paleisti nereikia: integraciniai testai susikuria
+savo SQLite DB atmintyje.
 
 | Testų klasė | Testų | Ką tikrina |
 |---|---|---|
-| `Domain/PricingEngineTests` | 7 | S1, R1 laiko apvalinimas, R2 pakopos ir jų ribos, klaidos `INVALID_MINUTES`, `EMPTY_LINES` |
-| `Domain/DiscountRulesTests` | 6 | S2 (R3 konfliktas + R4 riba), S3 (`PROMO_EXPIRED`), paskutinė kupono galiojimo diena, lojalumas po apimties nuolaidos, lygios naudos atvejis, apimties nuolaida virš ribos |
-| `Domain/DiscountCombinationTests` | 10 | lentelės tipo testas (`[Theory]`): 10 nuolaidų derinių su ranka apskaičiuotomis sumomis; kiekvienam – nuolaidos neviršija ribos |
+| `Domain/PricingEngineTests` | 8 | S1, R1 laiko apvalinimas, R2 pakopos, klaidos `INVALID_MINUTES`, `EMPTY_LINES`, per didelis laikas |
+| `Domain/DiscountRulesTests` | 6 | S2 (R3 konfliktas + R4 riba), S3 (`PROMO_EXPIRED`), ribiniai atvejai |
+| `Domain/DiscountCombinationTests` | 10 | lentelės tipo testas: 10 nuolaidų derinių |
 | `Domain/MoneyTests` | 1 | R6 apvalinimas iki lyginio |
-| `Application/TenantIsolationTests` | 8 | S4 ir nuomininkų izoliacija: skaitymas, sąrašas, anuliavimas, svetimas užsakovas / paslauga / kuponas, įrašas be `tenant_id` |
-| `Application/InvoiceServiceTests` | 5 | visas kelias per DB: išsaugojimas ir nuskaitymas (S2), S3 nieko neišsaugo, Studio B taisyklės, nežinomas nuomininkas, savos sąskaitos anuliavimas |
+| `Domain/FirstOrderDiscountRuleTests` | 4 | **kokybės atributas:** nauja 7 % pirmojo užsakymo taisyklė ir jos konfliktai |
+| `Application/FirstOrderFlowTests` | 1 | **kokybės atributas:** visas kelias per DB (pirma sąskaita 56.26, antra 60.50, Studio B nepaveikta) |
+| `Application/TenantIsolationTests` | 8 | S4 ir nuomininkų izoliacija, įrašas be `tenant_id` |
+| `Application/IsolationMatrixTests` | 10 | **antras atributas:** Studio B bando kiekvieną veiksmą su Studio A ID |
+| `Application/InvoiceServiceTests` | 5 | išsaugojimas ir nuskaitymas, S3 nieko neišsaugo, anuliavimas |
+| `Application/TenantSettingsTests` | 3 | nustatymo pakeitimas veikia tik savo nuomininką, reikšmių patikra |
+| `Application/AuthServiceTests` | 3 | prisijungimas, neteisingas slaptažodis, nežinomas naudotojas |
+| `Application/PasswordHasherTests` | 2 | slaptažodžių maiša ir patikra |
 
-## Kainodaros taisyklės (I dalies R1–R6)
+## Kokybės atributo bandymas
 
-| Taisyklė | Kaip veikia | Kur kode |
-|---|---|---|
-| R1 laikas | eilutės minutės apvalinamos aukštyn iki 15 min; 0 ar mažiau – klaida `INVALID_MINUTES` | `TimeRounding` |
-| R2 apimties nuolaida | taikoma didžiausia pasiekta pakopa (pakopos riba įskaitoma), skaičiuojama nuo tarpinės sumos | `VolumeDiscountRule` |
-| R3 lojalumas ar kuponas | kartu netaikomi: abu skaičiuojami nuo sumos po apimties nuolaidos, lieka didesnis, lygių atveju – kuponas; kitas rodomas tarp netaikytų su priežastimi | `PricingEngine.ApplyBestInGroup` |
-| R4 bendra riba | nuolaidų suma negali viršyti nuomininko ribos (% nuo tarpinės sumos); perteklius atimamas nuo paskutinės pritaikytos nuolaidos, prireikus – ir nuo ankstesnių | `PricingEngine.ApplyDiscountCap` |
-| R5 kuponas | turi priklausyti tam pačiam nuomininkui (kitaip `PROMO_NOT_FOUND`) ir galioti sąskaitos datai (kitaip `PROMO_EXPIRED`) | paieška – `InvoiceService` ir `SqlitePricingDataRepository`, galiojimas – `CouponDiscountRule` |
-| R6 apvalinimas | eilučių sumos, nuolaidos, riba ir PVM apvalinami iki cento bankininko būdu (vidurio reikšmė – iki lyginio skaitmens); PVM skaičiuojamas vieną kartą nuo sumos be PVM | `Money.Round2` |
+**Palaikomumas:** nauja nuolaidos taisyklė (7 % pirmajam užsakymui) pridėta nekeičiant esamų taisyklių ir
+`PricingEngine`. Darbas atliktas šakoje `feature/first-order-discount` (komitas `3840d02`, pradžia – `822c870`).
+Kriterijai ir rezultatai – architektūros dokumento skyriuje „Pagrindinis kokybės atributas“.
 
-Naujos nuolaidos taisyklės pridėjimas: nauja klasė, įgyvendinanti `IDiscountRule`, ir viena eilutė
-`src/Pricing.Api/Program.cs` (bei `TestData.CreateEngine()` testams). `PricingEngine` keisti nereikia.
+Pakartojimas:
 
-## Nuomininkų izoliacija
+```
+git diff --stat 822c870 3840d02
+git diff --stat 822c870 3840d02 -- src/Pricing.Domain/PricingEngine.cs src/Pricing.Domain/Discounts/ tests/Pricing.Tests/Domain/PricingEngineTests.cs tests/Pricing.Tests/Domain/DiscountRulesTests.cs
+dotnet test
+dotnet test --filter "FullyQualifiedName~FirstOrder"
+```
 
-- Kiekviena užklausa privalo turėti antraštę `X-Tenant-Id` (kitaip 400 `TENANT_REQUIRED`). API ją iškart paverčia
-  `TenantContext`, o be jo negalima iškviesti nė vieno `InvoiceService` ar saugyklos metodo.
-- Kiekviena SQL užklausa filtruoja `WHERE tenant_id = $tenantId`; sąskaitos ieškoma pagal `id` **ir** `tenant_id`.
-  Visos reikšmės perduodamos SQL parametrais.
-- Įrašant sąskaitą `tenant_id` imamas iš konteksto, ne iš užklausos turinio.
-- Svetima sąskaita atrodo kaip neegzistuojanti: tas pats 404 `NOT_FOUND`.
-- Duomenų bazėje kiekvienoje lentelėje `tenant_id` privalomas (`NOT NULL`), raktai sudėtiniai (`tenant_id` + kodas).
-- Tai tikrina `TenantIsolationTests` (8 testai) ir `requests.http` užklausos 5–9.
+Pirma komanda rodo 16 pakeistų failų, antra – tik naują `FirstOrderDiscountRule.cs`, trečia – visi 61 testai
+sėkmingi, ketvirta – 5 naujos taisyklės testai. Išsaugoti rezultatai:
+`docs/irodymai/kokybes-atributas-diff.txt` ir `docs/irodymai/testai.txt`.
 
-## Konfigūracija
+Gyvai: `requests.http` užklausos 22–27 arba puslapyje – `admin-a` nustatymuose įrašo pirmojo užsakymo
+nuolaidą 0.07, tada `client-a-01` pirma sąskaita (DEV 60 min) – 56.26, antra – 60.50.
 
-| Kas | Kur | Reikšmė |
-|---|---|---|
-| Prievadas | `src/Pricing.Api/Properties/launchSettings.json` | `http://localhost:5080` |
-| Duomenų bazė | `src/Pricing.Api/Program.cs` | `pricing.db` projekto aplanke |
-| Nuomininkas | HTTP antraštė `X-Tenant-Id` | `studio-a` arba `studio-b` (privaloma kiekvienai užklausai) |
-| Nuolaidų taisyklės | `src/Pricing.Api/Program.cs` (kompozicijos šaknis) | `VolumeDiscountRule`, `LoyaltyDiscountRule`, `CouponDiscountRule` |
+**Antras atributas – izoliacija:** `dotnet test --filter "FullyQualifiedName~Isolation"` (18 testų).
 
-## Pavyzdiniai duomenys
+## Demonstracinis puslapis
 
-| Nustatymas | Studio A (`studio-a`) | Studio B (`studio-b`) |
-|---|---|---|
-| Paslaugos (€/val.) | DEV 50, CONS 70 | DESIGN 40, ILLUS 35 |
-| Apimties nuolaida | nuo 10 val. – 5 %, nuo 20 val. – 10 % | nuo 15 val. – 8 % |
-| Lojalumo nuolaida | 5 % | nenaudojama |
-| Kuponai | SPRING10 – 10 %, galioja iki 2026-12-31; WELCOME15 – 15 %, iki 2027-06-30 | nėra |
-| Bendra nuolaidų riba | 20 % | 15 % |
-| PVM | 21 % | 0 % |
-| Užsakovai | `client-a-01` (paprastas), `client-a-02` (lojalus) | `client-b-01` |
-
-Duomenys įrašomi iš `src/Pricing.Infrastructure/SeedData.cs` tik į tuščią duomenų bazę:
-pakeitus šį failą, reikia ištrinti `src/Pricing.Api/pricing.db`.
+http://localhost:5080 – prisijungimas, skaičiavimas ir išsaugojimas, sąskaitų sąrašas ir anuliavimas,
+nuomininko nustatymai. Puslapis (`src/Pricing.Api/wwwroot`) tik siunčia tas pačias API užklausas ir parodo
+atsakymus; visa logika ir teisių patikra – serveryje. Žetonas laikomas tik puslapio atmintyje
+(perkrovus puslapį reikia prisijungti iš naujo).
 
 ## API
 
-Visoms užklausoms reikalinga antraštė `X-Tenant-Id`.
+Visoms užklausoms, išskyrus prisijungimą, reikia antraštės `Authorization: Bearer <žetonas>`.
+Nuomininkas nustatomas iš žetono.
 
-| Metodas ir kelias | Veiksmas | Sėkmė |
-|---|---|---|
-| `POST /api/quotes` | Apskaičiuoti kainą (neišsaugoti) | 200 + išklotinė |
-| `POST /api/invoices` | Apskaičiuoti ir išsaugoti sąskaitą | 201 + sąskaita |
-| `GET /api/invoices` | Šio nuomininko sąskaitų sąrašas | 200 |
-| `GET /api/invoices/{id}` | Viena sąskaita | 200 |
-| `POST /api/invoices/{id}/void` | Anuliuoti sąskaitą | 204 |
+| Metodas ir kelias | Veiksmas | Rolė | Sėkmė |
+|---|---|---|---|
+| `POST /api/auth/login` | Prisijungti, gauti žetoną | – | 200 |
+| `POST /api/quotes` | Apskaičiuoti kainą (neišsaugoti) | bet kuri | 200 + išklotinė |
+| `POST /api/invoices` | Apskaičiuoti ir išsaugoti sąskaitą | bet kuri | 201 + sąskaita |
+| `GET /api/invoices` | Savo nuomininko sąskaitos | bet kuri | 200 |
+| `GET /api/invoices/{id}` | Viena sąskaita | bet kuri | 200 |
+| `POST /api/invoices/{id}/void` | Anuliuoti sąskaitą | ADMIN | 204 |
+| `GET /api/settings` | Nuomininko nustatymai | bet kuri | 200 |
+| `PUT /api/settings` | Keisti PVM, lojalumo, ribos, pirmojo užsakymo tarifus (0..1) | ADMIN | 200 |
 
-Užklausos pavyzdys:
+Užklausos pavyzdys (`POST /api/invoices`):
 
 ```json
 {
@@ -131,70 +165,76 @@ Klaidos grąžinamos forma `{ "error": "KODAS", "message": "..." }`:
 
 | HTTP | Kodas | Kada |
 |---|---|---|
-| 400 | `TENANT_REQUIRED` | nėra `X-Tenant-Id` antraštės |
-| 400 | – (ASP.NET `ProblemDetails` formatas) | sugadintas JSON arba netinkamas lauko tipas |
-| 404 | `TENANT_NOT_FOUND` | nežinomas nuomininkas skaičiuojant ar išsaugant (sąrašas tokiam nuomininkui tiesiog tuščias) |
-| 404 | `CLIENT_NOT_FOUND`, `SERVICE_NOT_FOUND`, `PROMO_NOT_FOUND` | įrašas nerastas **šio** nuomininko duomenyse |
+| 400 | `INVALID_SETTINGS` | nustatymo reikšmė ne 0..1 arba trūksta privalomos |
+| 400 | – (ASP.NET `ProblemDetails`) | sugadintas JSON arba netinkamas lauko tipas |
+| 401 | `INVALID_CREDENTIALS` | neteisingas vardas ar slaptažodis |
+| 401 | – (tuščias atsakymas) | nėra žetono arba jis negalioja |
+| 403 | – (tuščias atsakymas) | rolė neturi teisės (pvz. ACCOUNTANT anuliuoja) |
+| 404 | `CLIENT_NOT_FOUND`, `SERVICE_NOT_FOUND`, `PROMO_NOT_FOUND`, `TENANT_NOT_FOUND` | įrašas nerastas **šio** nuomininko duomenyse |
 | 404 | `NOT_FOUND` | sąskaitos nėra arba ji priklauso kitam nuomininkui (atsakymas vienodas) |
-| 422 | `PROMO_EXPIRED` | kuponas pasibaigęs sąskaitos datai (R5) |
-| 422 | `INVALID_MINUTES`, `EMPTY_LINES` | eilutės laikas ≤ 0 arba nėra eilučių |
-| 500 | – | nenumatyta klaida (priežastis matyti programos konsolėje) |
+| 422 | `PROMO_EXPIRED` | kuponas negalioja sąskaitos datai (R5) |
+| 422 | `INVALID_MINUTES`, `EMPTY_LINES` | netinkamas eilutės laikas arba nėra eilučių |
 
-## Demonstravimo žingsniai
+## Demonstravimo žingsniai (`requests.http`)
 
-1. Paleisti: `dotnet run --project src/Pricing.Api` (prieš tai ištrinti seną `pricing.db`, jei toks yra).
-2. Atidaryti `requests.http` ir paleisti užklausas iš eilės:
+Paleisti sistemą su švaria DB ir vykdyti užklausas iš eilės nuo L1 (prisijungimai išsaugo žetonus).
 
 | Nr. | Scenarijus | Laukiamas rezultatas |
 |---|---|---|
-| 1 | S1 – įprastas skaičiavimas (Studio A) | 200, `total` 635.10 |
-| 2 | S2 – lojalumas prieš kuponą + riba, išsaugoma | 201, `id` 1, `total` 968.00, kupono nuolaida 135.00 → 100.00, `LOYALTY` tarp `notApplied` |
-| 3 | S3 – pasibaigęs kuponas | 422, `PROMO_EXPIRED` |
-| 4 | Studio A sąrašas | viena sąskaita (S3 neišsaugota) |
-| 5 | S4 – Studio B atidaro Studio A sąskaitą 1 | 404, `NOT_FOUND` |
-| 6 | S4 – Studio B skaičiuoja su DEV | 404, `SERVICE_NOT_FOUND` |
-| 7 | Studio B sąrašas | `[]` |
-| 8 | Studio B anuliuoja Studio A sąskaitą 1 | 404, `NOT_FOUND` |
-| 9 | Studio A sąskaita 1 | `status` vis dar `ISSUED` |
-| 10 | Studio B savo taisyklės (15 val. DESIGN) | 200, 8 % nuolaida, PVM 0, `total` 552.00 |
-| 11 | Be antraštės | 400, `TENANT_REQUIRED` |
+| L1–L3 | Prisijungia `accountant-a`, `admin-a`, `admin-b` | 200, žetonas |
+| L4 | Neteisingas slaptažodis | 401 `INVALID_CREDENTIALS` |
+| 1–3 | S1, S2 (išsaugoma), S3 | 635.10; 201 `id` 1, 968.00; 422 `PROMO_EXPIRED` |
+| 4 | Studio A sąrašas | viena sąskaita |
+| 5–9 | Izoliacija: Studio B su Studio A sąskaita / paslauga | 404; Studio B sąrašas tuščias; Studio A sąskaita `ISSUED` |
+| 10 | Studio B savo taisyklės | 552.00 |
+| 11 | Be žetono | 401 |
+| 12–14 | Rolės: buhalteris anuliuoja / administratorius anuliuoja | 403 / 204, būsena `VOID` |
+| 15–21 | Nustatymai: peržiūra, buhalteris keičia (403), Studio A PVM 9 % → S1 572.12, Studio B 552.00, netinkama reikšmė (400), grąžinama 21 % | |
+| 22–27 | Kokybės atributas: pirmojo užsakymo nuolaida | 56.26, po to 60.50; Studio B 552.00 |
 
-3. Sustabdyti programą (Ctrl+C) ir paleisti testus: `dotnet test`.
+## Pavyzdiniai duomenys
 
-## Dažnos problemos
+| Nustatymas | Studio A (`studio-a`) | Studio B (`studio-b`) |
+|---|---|---|
+| Paslaugos (€/val.) | DEV 50, CONS 70 | DESIGN 40, ILLUS 35 |
+| Apimties nuolaida | nuo 10 val. – 5 %, nuo 20 val. – 10 % | nuo 15 val. – 8 % |
+| Lojalumo nuolaida | 5 % | nenaudojama |
+| Pirmojo užsakymo nuolaida | 0 (įjungiama nustatymuose) | 0 |
+| Kuponai | SPRING10 – 10 %, iki 2026-12-31; WELCOME15 – 15 %, iki 2027-06-30 | nėra |
+| Bendra nuolaidų riba | 20 % | 15 % |
+| PVM | 21 % | 0 % |
+| Užsakovai | `client-a-01` (paprastas), `client-a-02` (lojalus) | `client-b-01` |
 
-| Požymis | Priežastis ir sprendimas |
-|---|---|
-| `dotnet` neatpažįstama komanda | .NET SDK neįdiegtas arba terminalas atidarytas prieš diegimą – įdiegti ir atidaryti naują terminalą |
-| `address already in use` / prievadas 5080 užimtas | jau veikia kita programos kopija – ją sustabdyti, arba pakeisti prievadą `launchSettings.json` ir `requests.http` |
-| S2 grąžina ne `id` 1, o 5–9 užklausos rodo kitus rezultatus | DB liko nuo ankstesnio paleidimo – sustabdyti programą ir ištrinti `src/Pricing.Api/pricing.db` |
-| Pakeistas `SeedData.cs`, bet niekas nepasikeitė | pradiniai duomenys įrašomi tik į tuščią DB – sustabdyti programą ir ištrinti `src/Pricing.Api/pricing.db` |
-| API grąžina 500 | nenumatyta klaida – jos tekstas ir vieta matyti programos konsolėje |
+Duomenys įrašomi iš `src/Pricing.Infrastructure/SeedData.cs` tik į tuščią DB.
 
 ## Projekto struktūra
 
 | Projektas | Atsakomybė | Priklauso nuo |
 |---|---|---|
-| `src/Pricing.Domain` | Kainodaros taisyklės R1–R6, `PricingEngine`, nuolaidų taisyklės. Be DB ir HTTP. | – |
-| `src/Pricing.Application` | `InvoiceService`, `TenantContext`, saugyklų sąsajos | Domain |
+| `src/Pricing.Domain` | Taisyklės R1–R6, `PricingEngine`, nuolaidų taisyklės (`IDiscountRule`). Be DB ir HTTP. | – |
+| `src/Pricing.Application` | `InvoiceService`, `AuthService`, `TenantSettingsService`, `TenantContext`, saugyklų sąsajos | Domain |
 | `src/Pricing.Infrastructure` | SQLite schema, pradiniai duomenys, saugyklos (`WHERE tenant_id = ...`) | Application, Domain |
-| `src/Pricing.Api` | HTTP valdikliai, `X-Tenant-Id` → `TenantContext`, klaidos → HTTP kodai | Application, Infrastructure |
+| `src/Pricing.Api` | Valdikliai, JWT, rolės, klaidos → HTTP kodai, demonstracinis puslapis `wwwroot` | Application, Infrastructure |
 | `tests/Pricing.Tests` | xUnit testai | Domain, Application, Infrastructure |
 
-## Skirtumai nuo I dalies projekto
+Naujos nuolaidos taisyklės pridėjimas: nauja klasė, įgyvendinanti `IDiscountRule`, ir viena eilutė
+`src/Pricing.Api/Program.cs`. `PricingEngine` keisti nereikia.
 
-- Pridėti sąskaitų sąrašas ir anuliavimas: II dalyje reikia parodyti, kad nuomininkas negali nei perskaityti,
-  nei pakeisti kito nuomininko duomenų, o tam reikia veiksmo, kuris keičia išsaugotą sąskaitą.
-- R4 apibendrinta: jei paskutinės nuolaidos neužtenka pertekliui padengti, mažinamos ir ankstesnės.
-- R5 padalyta: priklausymą nuomininkui užtikrina paieška duomenų bazėje, galiojimą – domeno taisyklė.
-- R6 išplėsta: iki cento apvalinama ir eilutės suma. Su 15 min vienetu ir sveikais eurais už valandą
-  rezultatai nepasikeičia; tai svarbu tik įkainiams su centais.
+## Dažnos problemos
+
+| Požymis | Priežastis ir sprendimas |
+|---|---|
+| `JWT_KEY` klaida paleidžiant compose | nėra `.env` arba jame nenustatytas `JWT_KEY` – `cp .env.example .env` ir įrašyti raktą |
+| `Jwt:Key turi būti bent 32 simbolių` | per trumpas raktas – pailginti |
+| Prievadas 5080 užimtas | veikia kita kopija (`dotnet run` ar konteineris) – ją sustabdyti arba pakeisti `API_PORT` |
+| S2 grąžina ne `id` 1 | DB liko nuo ankstesnio paleidimo – `docker compose down -v` arba ištrinti `src/Pricing.Api/pricing.db` |
+| Visos užklausos grąžina 401 | nepaleista L1–L3 arba žetonas pasibaigė – prisijungti iš naujo |
+| Puslapis rodo seną versiją | perkrauti su Ctrl+F5 |
 
 ## Žinomi apribojimai
 
-- Nuomininkas nurodomas antrašte ir ja pasitikima; III etape ją pakeis prisijungimas ir rolės.
-- Kainoraščių ir taisyklių redagavimo sąsajos nėra – duomenys iš `SeedData.cs` (III etape – nuomininkų konfigūravimas).
-- Užklausa be `invoiceDate` netikrinama: data tampa 0001-01-01, todėl praeina ir pasibaigęs kuponas.
-  Be `clientId` grąžinama 404 `CLIENT_NOT_FOUND`, nors tiktų 400. Taisymo vieta – `InvoiceService.BuildInput` pradžia.
-- Automatinių HTTP testų nėra – API tikrinama `requests.http` užklausomis.
-- Konteinerizuoto paleidimo dar nėra.
+- Naudotojų registracijos ir slaptažodžių keitimo nėra – naudotojai iš `SeedData.cs`.
+- Kainoraščių, kuponų ir užsakovų redagavimo nėra; keičiami tik nuomininko tarifai.
+- Užklausa be `invoiceDate` netikrinama (data tampa 0001-01-01). Taisymo vieta – `InvoiceService.BuildInput`.
+- Automatinių HTTP lygmens testų nėra – API tikrinama `requests.http` ir puslapiu.
+- Nemokamame Render plane DB nėra ilgalaikė: po perkrovimo sukuriama iš naujo su pradiniais duomenimis.

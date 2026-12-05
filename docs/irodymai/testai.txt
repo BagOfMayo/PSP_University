@@ -1,0 +1,79 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Pricing.Domain -> C:\Users\ernes\RiderProjects\PSP_University\src\Pricing.Domain\bin\Debug\net10.0\Pricing.Domain.dll
+  Pricing.Application -> C:\Users\ernes\RiderProjects\PSP_University\src\Pricing.Application\bin\Debug\net10.0\Pricing.Application.dll
+  Pricing.Infrastructure -> C:\Users\ernes\RiderProjects\PSP_University\src\Pricing.Infrastructure\bin\Debug\net10.0\Pricing.Infrastructure.dll
+  Pricing.Tests -> C:\Users\ernes\RiderProjects\PSP_University\tests\Pricing.Tests\bin\Debug\net10.0\Pricing.Tests.dll
+Test run for C:\Users\ernes\RiderProjects\PSP_University\tests\Pricing.Tests\bin\Debug\net10.0\Pricing.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.08]   Discovering: Pricing.Tests
+[xUnit.net 00:00:00.15]   Discovered:  Pricing.Tests
+[xUnit.net 00:00:00.18]   Starting:    Pricing.Tests
+  Passed Pricing.Tests.Domain.MoneyTests.Round2_MidpointGoesToEvenDigit [136 ms]
+  Passed Pricing.Tests.Domain.DiscountRulesTests.S3_ExpiredCoupon_ThrowsPromoExpired [139 ms]
+  Passed Pricing.Tests.Domain.DiscountCombinationTests.DiscountCombination_MatchesHandCalculation(minutes: 60, isLoyal: True, promoCode: "SPRING10", expectedNet: "45.00", expectedTotal: "54.45") [139 ms]
+  Passed Pricing.Tests.Domain.DiscountCombinationTests.DiscountCombination_MatchesHandCalculation(minutes: 60, isLoyal: False, promoCode: null, expectedNet: "50.00", expectedTotal: "60.50") [< 1 ms]
+  Passed Pricing.Tests.Domain.DiscountCombinationTests.DiscountCombination_MatchesHandCalculation(minutes: 60, isLoyal: True, promoCode: null, expectedNet: "47.50", expectedTotal: "57.48") [< 1 ms]
+  Passed Pricing.Tests.Domain.DiscountCombinationTests.DiscountCombination_MatchesHandCalculation(minutes: 60, isLoyal: False, promoCode: "SPRING10", expectedNet: "45.00", expectedTotal: "54.45") [< 1 ms]
+  Passed Pricing.Tests.Domain.DiscountCombinationTests.DiscountCombination_MatchesHandCalculation(minutes: 1200, isLoyal: True, promoCode: "WELCOME15", expectedNet: "800.00", expectedTotal: "968.00") [< 1 ms]
+  Passed Pricing.Tests.Domain.DiscountCombinationTests.DiscountCombination_MatchesHandCalculation(minutes: 600, isLoyal: True, promoCode: "WELCOME15", expectedNet: "403.75", expectedTotal: "488.54") [< 1 ms]
+  Passed Pricing.Tests.Domain.DiscountCombinationTests.DiscountCombination_MatchesHandCalculation(minutes: 585, isLoyal: True, promoCode: null, expectedNet: "463.12", expectedTotal: "560.38") [< 1 ms]
+  Passed Pricing.Tests.Domain.DiscountCombinationTests.DiscountCombination_MatchesHandCalculation(minutes: 1200, isLoyal: False, promoCode: "SPRING10", expectedNet: "810.00", expectedTotal: "980.10") [< 1 ms]
+  Passed Pricing.Tests.Domain.DiscountCombinationTests.DiscountCombination_MatchesHandCalculation(minutes: 600, isLoyal: True, promoCode: null, expectedNet: "451.25", expectedTotal: "546.01") [< 1 ms]
+  Passed Pricing.Tests.Domain.DiscountCombinationTests.DiscountCombination_MatchesHandCalculation(minutes: 2400, isLoyal: True, promoCode: "WELCOME15", expectedNet: "1600.00", expectedTotal: "1936.00") [< 1 ms]
+  Passed Pricing.Tests.Domain.FirstOrderDiscountRuleTests.NotFirstOrder_GetsNoDiscount [142 ms]
+  Passed Pricing.Tests.Domain.PricingEngineTests.BelowFirstTier_GetsNoVolumeDiscount [142 ms]
+  Passed Pricing.Tests.Domain.DiscountRulesTests.LoyaltyWithoutCoupon_IsAppliedAfterVolume [3 ms]
+  Passed Pricing.Tests.Domain.PricingEngineTests.TwentyHours_GetsOnlyHighestTier [1 ms]
+  Passed Pricing.Tests.Domain.FirstOrderDiscountRuleTests.FirstOrderWithCoupon_CouponWins [1 ms]
+  Passed Pricing.Tests.Domain.DiscountRulesTests.S2_LoyaltyVsCouponWithCap_Returns968 [< 1 ms]
+  Passed Pricing.Tests.Domain.PricingEngineTests.ExactlyTenHours_GetsFivePercentTier [< 1 ms]
+  Passed Pricing.Tests.Domain.FirstOrderDiscountRuleTests.FirstOrder_GetsSevenPercent [< 1 ms]
+  Passed Pricing.Tests.Domain.DiscountRulesTests.VolumeDiscountAboveCap_IsReducedToCap [< 1 ms]
+  Passed Pricing.Tests.Domain.FirstOrderDiscountRuleTests.LoyalFirstOrder_FirstOrderBeatsLoyalty [< 1 ms]
+  Passed Pricing.Tests.Domain.DiscountRulesTests.CouponOnLastValidDay_IsApplied [< 1 ms]
+  Passed Pricing.Tests.Domain.DiscountRulesTests.EqualLoyaltyAndCoupon_CouponWins [< 1 ms]
+  Passed Pricing.Tests.Domain.PricingEngineTests.S1_NormalCase_ReturnsFullBreakdown [< 1 ms]
+  Passed Pricing.Tests.Domain.PricingEngineTests.ZeroMinutes_ThrowsInvalidMinutes [< 1 ms]
+  Passed Pricing.Tests.Domain.PricingEngineTests.NoLines_ThrowsEmptyLines [< 1 ms]
+  Passed Pricing.Tests.Domain.PricingEngineTests.HugeMinutes_ThrowsInvalidMinutes [< 1 ms]
+  Passed Pricing.Tests.Domain.PricingEngineTests.OneMinute_IsBilledAsFifteenMinutes [< 1 ms]
+  Passed Pricing.Tests.Application.PasswordHasherTests.CorrectPassword_IsVerified [156 ms]
+  Passed Pricing.Tests.Application.PasswordHasherTests.WrongPassword_IsRejected [31 ms]
+  Passed Pricing.Tests.Application.AuthServiceTests.UnknownUser_ThrowsInvalidCredentials [227 ms]
+  Passed Pricing.Tests.Application.TenantSettingsTests.RateAboveOne_ThrowsInvalidSettings [228 ms]
+  Passed Pricing.Tests.Application.FirstOrderFlowTests.OnlyFirstInvoiceOfClient_GetsDiscount_AndOnlyInStudioA [266 ms]
+  Passed Pricing.Tests.Application.TenantIsolationTests.StudioBCannotVoidStudioAInvoice [273 ms]
+  Passed Pricing.Tests.Application.InvoiceServiceTests.S2_SavedInvoice_CanBeReadBackWithSameBreakdown [273 ms]
+  Passed Pricing.Tests.Application.IsolationMatrixTests.StudioB_CannotUseStudioARecord(action: "SaveWithCoupon", expectedError: "PROMO_NOT_FOUND") [274 ms]
+  Passed Pricing.Tests.Application.TenantSettingsTests.StudioAChangesVat_OnlyStudioAResultChanges [51 ms]
+  Passed Pricing.Tests.Application.AuthServiceTests.CorrectLogin_ReturnsTenantAndRole [61 ms]
+  Passed Pricing.Tests.Application.InvoiceServiceTests.S3_ExpiredCoupon_SavesNothing [48 ms]
+  Passed Pricing.Tests.Application.TenantIsolationTests.S4_StudioBCannotReadStudioAInvoice [50 ms]
+  Passed Pricing.Tests.Application.IsolationMatrixTests.StudioB_CannotUseStudioARecord(action: "SaveWithService", expectedError: "SERVICE_NOT_FOUND") [50 ms]
+  Passed Pricing.Tests.Application.TenantSettingsTests.MissingRate_ThrowsInvalidSettings [49 ms]
+  Passed Pricing.Tests.Application.AuthServiceTests.WrongPassword_ThrowsInvalidCredentials [61 ms]
+  Passed Pricing.Tests.Application.TenantIsolationTests.TenantContextWithoutTenantId_IsRejected [51 ms]
+  Passed Pricing.Tests.Application.IsolationMatrixTests.StudioB_CannotUseStudioARecord(action: "QuoteWithCoupon", expectedError: "PROMO_NOT_FOUND") [51 ms]
+  Passed Pricing.Tests.Application.InvoiceServiceTests.UnknownTenant_ThrowsTenantNotFound [58 ms]
+  Passed Pricing.Tests.Application.TenantIsolationTests.StudioBListDoesNotContainStudioAInvoices [50 ms]
+  Passed Pricing.Tests.Application.IsolationMatrixTests.StudioB_CannotUseStudioARecord(action: "GetInvoice", expectedError: "NOT_FOUND") [55 ms]
+  Passed Pricing.Tests.Application.InvoiceServiceTests.OwnInvoice_CanBeVoided [52 ms]
+  Passed Pricing.Tests.Application.TenantIsolationTests.InvoiceWithoutTenantId_IsRejectedByDatabase [53 ms]
+  Passed Pricing.Tests.Application.InvoiceServiceTests.StudioB_UsesItsOwnRules [49 ms]
+  Passed Pricing.Tests.Application.IsolationMatrixTests.StudioB_CannotUseStudioARecord(action: "QuoteWithClient", expectedError: "CLIENT_NOT_FOUND") [51 ms]
+[xUnit.net 00:00:00.95]   Finished:    Pricing.Tests
+  Passed Pricing.Tests.Application.TenantIsolationTests.StudioBCannotUseStudioACoupon [49 ms]
+  Passed Pricing.Tests.Application.IsolationMatrixTests.StudioB_CannotUseStudioARecord(action: "QuoteWithService", expectedError: "SERVICE_NOT_FOUND") [49 ms]
+  Passed Pricing.Tests.Application.TenantIsolationTests.StudioBCannotUseStudioAClient [48 ms]
+  Passed Pricing.Tests.Application.IsolationMatrixTests.StudioB_CannotUseStudioARecord(action: "VoidInvoice", expectedError: "NOT_FOUND") [54 ms]
+  Passed Pricing.Tests.Application.TenantIsolationTests.S4_StudioBCannotUseStudioAService [47 ms]
+  Passed Pricing.Tests.Application.IsolationMatrixTests.StudioB_CannotUseStudioARecord(action: "SaveWithClient", expectedError: "CLIENT_NOT_FOUND") [47 ms]
+  Passed Pricing.Tests.Application.IsolationMatrixTests.StudioB_SettingsUpdate_DoesNotChangeStudioA [48 ms]
+  Passed Pricing.Tests.Application.IsolationMatrixTests.StudioB_List_ContainsNoStudioAInvoices [49 ms]
+
+Test Run Successful.
+Total tests: 61
+     Passed: 61
+ Total time: 1.4703 Seconds

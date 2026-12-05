@@ -1,0 +1,21 @@
+# git diff --stat 822c870 3840d02  (šaka feature/first-order-discount prieš ją sujungiant su main)
+ requests.http                                      | 66 ++++++++++++++++
+ src/Pricing.Api/Program.cs                         |  1 +
+ src/Pricing.Application/InvoiceService.cs          |  1 +
+ .../Models/TenantRatesUpdate.cs                    |  1 +
+ .../Repositories/IInvoiceRepository.cs             |  2 +
+ .../Repositories/IPricingDataRepository.cs         |  2 +-
+ src/Pricing.Application/TenantSettingsService.cs   |  9 ++-
+ .../Discounts/FirstOrderDiscountRule.cs            | 31 ++++++++
+ src/Pricing.Domain/Models/PricingInput.cs          |  2 +
+ src/Pricing.Domain/Models/TenantSettings.cs        |  2 +
+ src/Pricing.Infrastructure/DatabaseSchema.cs       |  3 +-
+ src/Pricing.Infrastructure/SqliteDatabase.cs       | 17 +++++
+ .../SqliteInvoiceRepository.cs                     | 12 +++
+ .../SqlitePricingDataRepository.cs                 |  9 ++-
+ .../Application/FirstOrderFlowTests.cs             | 56 ++++++++++++++
+ .../Domain/FirstOrderDiscountRuleTests.cs          | 89 ++++++++++++++++++++++
+ 16 files changed, 297 insertions(+), 6 deletions(-)
+
+# Esami taisyklių failai, PricingEngine ir ankstesni testai (tuščia = nepakeisti):
+(pabaiga)
